@@ -113,12 +113,14 @@
       <button class="btn-whatsapp" onclick="enviarWhatsApp()">📲 Solicitar pedido por WhatsApp</button>
     </div>
   </div>
-  <!-- VENTANA EMERGENTE PARA VER FOTO EN GRANDE -->
-  <div id="modal-foto" onclick="cerrarFoto()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:300; justify-content:center; align-items:center; flex-direction:column; padding:20px; text-align:center;">
-    <img id="foto-grande" src="" style="max-width:92%; max-height:72vh; border-radius:14px; background:white; padding:6px; box-shadow:0 4px 20px rgba(0,0,0,0.5);">
-    <h3 id="titulo-foto" style="color:white; margin:14px 0 4px; font-size:1.1rem;"></h3>
+    <!-- VENTANA EMERGENTE PARA VER FOTO EN GRANDE -->
+  <div id="modal-foto" onclick="cerrarFoto()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:300; justify-content:center; align-items:center; flex-direction:column; padding:15px; text-align:center; overflow-y:auto;">
+    <img id="foto-grande" src="" style="max-width:85%; max-height:42vh; border-radius:12px; background:white; padding:5px; margin-bottom:10px;">
+    <img id="foto-grande-2" src="" style="display:none; max-width:85%; max-height:42vh; border-radius:12px; background:white; padding:5px;">
+    <h3 id="titulo-foto" style="color:white; margin:12px 0 4px; font-size:1rem;"></h3>
     <p style="color:#d1d5db; font-size:0.85rem; margin:0;">Toca en cualquier parte para cerrar</p>
   </div>
+
 
   <script>
     // 1. CONFIGURACIÓN DE TUS DOS NÚMEROS (REPARTO 50/50)
@@ -161,7 +163,10 @@
       { id: 56, nombre: "High Puño Azul Mini 30ml (Inspiración Only The Brave)", precio: 80, categoria: "perfumeria", subcategoria: "dupe", img: "56.jpg" },
       { id: 57, nombre: "Onlyou 8163 Café Mini 30ml (Inspiración Eclaire Lattafa)", precio: 80, categoria: "perfumeria", subcategoria: "dupe", img: "57.jpg" },
       { id: 58, nombre: "Onlyou 8178 Rojo Mini 30ml (Inspiración Yara Candy)", precio: 80, categoria: "perfumeria", subcategoria: "dupe", img: "58.jpg" },
-      { id: 59, nombre: "Onlyou 8175 Termo Mini 30ml (Inspiración Mandarin Sky)", precio: 80, categoria: "perfumeria", subcategoria: "dupe", img: "59.jpg" }
+      { id: 59, nombre: "Onlyou 8175 Termo Mini 30ml (Inspiración Mandarin Sky)", precio: 80, categoria: "perfumeria", subcategoria: "dupe", img: "59.jpg" },
+            { id: 71, nombre: "Kit Navideño Nova Pink 8 en 1 (Maquillaje y Accesorios)", precio: 75, categoria: "accesorios", subcategoria: "", img: "71.jpg", img2: "73.jpg" },
+      { id: 72, nombre: "Mega Set Navideño Nova Pink 14 en 1 (Maquillaje, Perfume y Accesorios)", precio: 299, categoria: "accesorios", subcategoria: "", img: "72.jpg", img2: "73.jpg" }
+
 
 
     ];
@@ -185,7 +190,8 @@
         contenedor.innerHTML +=
           '<div class="card">' +
             '<div>' +
-              '<img src="' + p.img + '" alt="' + p.nombre + '" onclick="verFoto(this.src, this.alt)" style="cursor:pointer;">' +
+              '<img src="' + p.img + '" alt="' + p.nombre + '" data-img2="' + (p.img2 || '') + '" onclick="verFoto(this)" style="cursor:pointer;">' +
+
 
               '<h3>' + p.nombre + '</h3>' +
             '</div>' +
@@ -334,11 +340,20 @@
       const url = "https://wa.me/" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
       window.open(url, "_blank");
     }
-    function verFoto(imgSrc, nombreProd) {
-      document.getElementById("foto-grande").src = imgSrc;
-      document.getElementById("titulo-foto").innerText = nombreProd;
+        function verFoto(elemento) {
+      document.getElementById("foto-grande").src = elemento.src;
+      document.getElementById("titulo-foto").innerText = elemento.alt;
+      const foto2 = document.getElementById("foto-grande-2");
+      const ruta2 = elemento.getAttribute("data-img2");
+      if (ruta2) {
+        foto2.src = ruta2;
+        foto2.style.display = "block";
+      } else {
+        foto2.style.display = "none";
+      }
       document.getElementById("modal-foto").style.display = "flex";
     }
+
 
     function cerrarFoto() {
       document.getElementById("modal-foto").style.display = "none";
