@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Innova Pink</title>
+  <title>Nova Pink</title>
   <style>
     :root { --primario: #111827; --acento: #d97706; --fondo: #f9fafb; --verde: #16a34a; }
     body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: var(--fondo); color: #1f2937; padding-bottom: 90px; }
@@ -11,7 +11,6 @@
     /* Portada y Logo */
     header { background: var(--primario); color: white; text-align: center; padding: 30px 15px; }
     header img { max-width: 190px; border-radius: 50%; margin-bottom: 10px; background: white; padding: 5px; }
-    header h1 { margin: 5px 0; font-size: 1.6rem; }
     header p { margin: 0; font-size: 0.9rem; color: #d1d5db; }
 
     /* Botones de Categorías */
@@ -42,7 +41,7 @@
     .item-carrito { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 0.9rem; }
     .aviso-envio { background: #fef3c7; color: #92400e; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin: 12px 0; }
     .aviso-envio.gratis { background: #dcfce7; color: #166534; }
-    select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; margin: 10px 0; font-size: 0.95rem; }
+    select, input[type="text"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; margin: 8px 0 12px; font-size: 0.95rem; box-sizing: border-box; }
     .btn-whatsapp { width: 100%; background: var(--verde); color: white; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
   </style>
 </head>
@@ -50,10 +49,8 @@
 
   <!-- PORTADA Y LOGO -->
   <header>
-    <!-- Cambia el enlace src por la URL de tu logo -->
     <img src="Logo.jpg" alt="Nova Pink">
-    
-    <p>Envío GRATIS en compras mayores a $300 MXN (zona cercana)</p>
+    <p>Envío GRATIS en compras mayores a $300 MXN (Zapopan Norte)</p>
   </header>
 
   <!-- BOTONES DE CATEGORÍAS PRINCIPALES -->
@@ -66,7 +63,7 @@
     <button class="tab" onclick="filtrarCategoria('otros', this)">Otros</button>
   </div>
 
-  <!-- SUBCATEGORÍAS DE PERFUMERÍA (Oculto por defecto hasta tocar Perfumería) -->
+  <!-- SUBCATEGORÍAS DE PERFUMERÍA -->
   <div class="subcategorias" id="menu-perfumeria" style="display: none;">
     <button class="subtab activa" onclick="filtrarSubcategoria('todos', this)">Todos los perfumes</button>
     <button class="subtab" onclick="filtrarSubcategoria('original', this)">Perfume Original</button>
@@ -97,13 +94,15 @@
 
       <div id="mensaje-minimo" class="aviso-envio"></div>
 
-      <label for="zona-envio"><strong>Selecciona tu zona de entrega (AMG):</strong></label>
+      <label for="zona-envio"><strong>Selecciona tu zona de entrega:</strong></label>
       <select id="zona-envio" onchange="actualizarResumen()">
-        <option value="0" data-aplica-gratis="si">Zona Cercana / Punto de entrega ($0 con compra de $300+ / $40 normal)</option>
-        <option value="50" data-aplica-gratis="no">Zona Media Área Metropolitana (+$50 envío)</option>
-        <option value="80" data-aplica-gratis="no">Zona Lejana / Periferia AMG (+$80 envío)</option>
-        <option value="0" data-aplica-gratis="si">Recoger en tienda ($0)</option>
+        <option value="0" data-descuento="0" data-aplica-gratis="si" data-nombre="Punto entrega / Línea 3">Punto entrega (Est. Arcos de Zapopan / Belenes) - $0</option>
+        <option value="40" data-descuento="0" data-aplica-gratis="si" data-nombre="Zona Cercana (Zapopan Norte)">Zona Cercana (Arcos, Tuzanía, Sta. Margarita, Tesistán) - $40 (Gratis $300+)</option>
+        <option value="60" data-descuento="35" data-aplica-gratis="no" data-nombre="Zona Media (GDL / Zapopan Sur)">Zona Media (GDL Centro, Andares, Patria, Minerva) - $60 ($35 en compra $300+)</option>
       </select>
+
+      <label for="direccion-cliente"><strong>Tu colonia, calle o estación de entrega:</strong></label>
+      <input type="text" id="direccion-cliente" placeholder="Ej. Col. Santa Margarita o Estación Plaza Patria">
 
       <div style="text-align:right; font-size:1.1rem; margin-top:10px;">
         <div>Subtotal: $<span id="res-subtotal">0</span></div>
@@ -119,10 +118,9 @@
     // 1. CONFIGURACIÓN DE TUS DOS NÚMEROS (REPARTO 50/50)
     const TELEFONO_1 = "523312169240";
     const TELEFONO_2 = "525530444084";
-
     const MONTO_ENVIO_GRATIS = 300;
-    const COSTO_ENVIO_BASE_CERCANO = 40; // Lo que cuesta si NO llegan a $300 en zona cercana
-    // 2. CATÁLOGO DE PRODUCTOS (Agrega o edita los tuyos aquí)
+
+    // 2. CATÁLOGO DE PRODUCTOS
     const productos = [
       { id: 1, nombre: "Odyssey Go Mango", precio: 390, categoria: "perfumeria", subcategoria: "original", img: "1.jpg" },
       { id: 2, nombre: "Odyssey Tyrant", precio: 390, categoria: "perfumeria", subcategoria: "original", img: "2.jpg" },
@@ -131,7 +129,7 @@
       { id: 5, nombre: "Odyssey Montagne", precio: 390, categoria: "perfumeria", subcategoria: "original", img: "5.jpg" },
       { id: 6, nombre: "Odyssey Spectra", precio: 390, categoria: "perfumeria", subcategoria: "original", img: "6.jpg" },
       { id: 7, nombre: "Odyssey Limoni", precio: 390, categoria: "perfumeria", subcategoria: "original", img: "7.jpg" },
-            { id: 21, nombre: "Golf Red 100ml (Inspiración Polo Red)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "21.jpg" },
+      { id: 21, nombre: "Golf Red 100ml (Inspiración Polo Red)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "21.jpg" },
       { id: 22, nombre: "Sauvage 100ml (Inspiración Dior Sauvage)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "22.jpg" },
       { id: 23, nombre: "Play Blue 100ml (Inspiración Polo Blue)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "23.jpg" },
       { id: 24, nombre: "Invincible Black 100ml (Inspiración Invictus)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "24.jpg" },
@@ -139,15 +137,13 @@
       { id: 26, nombre: "Vercares Rouge Flame 100ml (Inspiración Versace Eros Flame)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "26.jpg" },
       { id: 27, nombre: "Adventure Hunted 100ml (Inspiración Azzaro Wanted)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "27.jpg" },
       { id: 28, nombre: "United Club 100ml (Inspiración Tommy Hilfiger)", precio: 199, categoria: "perfumeria", subcategoria: "inspiracion", img: "28.jpg" }
-
     ];
 
-    
     let carrito = {};
+    let catActual = "todos";
     let catActual = "todos";
     let subcatActual = "todos";
 
-    // Mostrar productos en pantalla
     function renderizarProductos() {
       const contenedor = document.getElementById("catalogo");
       contenedor.innerHTML = "";
@@ -160,22 +156,21 @@
 
       filtrados.forEach(p => {
         const cant = carrito[p.id] || 0;
-        contenedor.innerHTML += `
-          <div class="card">
-            <div>
-              <img src="${p.img}" alt="${p.nombre}">
-              <h3>${p.nombre}</h3>
-            </div>
-            <div>
-              <div class="precio">$${p.precio}</div>
-              <div class="controles">
-                <button onclick="cambiarCantidad(${p.id}, -1)">-</button>
-                <span>${cant}</span>
-                                <button onclick="cambiarCantidad(${p.id}, 1)">+</button>
-              </div>
-            </div>
-          </div>
-        `;
+        contenedor.innerHTML +=
+          '<div class="card">' +
+            '<div>' +
+              '<img src="' + p.img + '" alt="' + p.nombre + '">' +
+              '<h3>' + p.nombre + '</h3>' +
+            '</div>' +
+            '<div>' +
+              '<div class="precio">$' + p.precio + '</div>' +
+              '<div class="controles">' +
+                '<button onclick="cambiarCantidad(' + p.id + ', -1)">-</button>' +
+                '<span>' + cant + '</span>' +
+                '<button onclick="cambiarCantidad(' + p.id + ', 1)">+</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
       });
     }
 
@@ -185,7 +180,6 @@
       document.querySelectorAll(".tab").forEach(b => b.classList.remove("activa"));
       boton.classList.add("activa");
 
-      // Mostrar u ocultar botones de perfumería
       const menuPerf = document.getElementById("menu-perfumeria");
       menuPerf.style.display = (cat === "perfumeria") ? "flex" : "none";
       document.querySelectorAll(".subtab").forEach((b, i) => b.classList.toggle("activa", i === 0));
@@ -240,18 +234,17 @@
 
       for (let id in carrito) {
         const prod = productos.find(p => p.id == id);
-        lista.innerHTML += `
-          <div class="item-carrito">
-            <span>${carrito[id]}x ${prod.nombre}</span>
-            <strong>$${prod.precio * carrito[id]}</strong>
-          </div>
-        `;
+        lista.innerHTML +=
+          '<div class="item-carrito">' +
+            '<span>' + carrito[id] + 'x ' + prod.nombre + '</span>' +
+            '<strong>$' + (prod.precio * carrito[id]) + '</strong>' +
+          '</div>';
       }
 
-      // Lógica de envío gratis desde $300 y distancia AMG
       const selectZona = document.getElementById("zona-envio");
       const opcion = selectZona.options[selectZona.selectedIndex];
-      const costoZona = parseInt(selectZona.value);
+      const costoNormal = parseInt(selectZona.value);
+      const costoConDescuento = parseInt(opcion.getAttribute("data-descuento"));
       const aplicaGratis = opcion.getAttribute("data-aplica-gratis") === "si";
       const aviso = document.getElementById("mensaje-minimo");
 
@@ -260,17 +253,17 @@
         if (aplicaGratis) {
           costoEnvioFinal = 0;
           aviso.className = "aviso-envio gratis";
-          aviso.innerText = "🎉 ¡Felicidades! Tu pedido supera los $300 y tienes ENVÍO GRATIS en esta zona.";
+          aviso.innerText = "🎉 ¡Felicidades! Superaste los $300 y tienes ENVÍO GRATIS en esta zona.";
         } else {
-          costoEnvioFinal = costoZona;
+          costoEnvioFinal = costoConDescuento;
           aviso.className = "aviso-envio";
-          aviso.innerText = `✅ Alcanzaste el mínimo de $300, pero tu zona lejana tiene un cargo extra de $${costoZona}.`;
+          aviso.innerText = "✅ Por comprar $300+, tu envío en Zapopan Sur / GDL bajó de $" + costoNormal + " a $" + costoConDescuento + ".";
         }
       } else {
         const faltante = MONTO_ENVIO_GRATIS - subtotal;
-        costoEnvioFinal = aplicaGratis && selectZona.selectedIndex === 0 ? COSTO_ENVIO_BASE_CERCANO : costoZona;
+        costoEnvioFinal = costoNormal;
         aviso.className = "aviso-envio";
-        aviso.innerText = `💡 Agrega $${faltante} más para desbloquear envío gratis en zona cercana.`;
+        aviso.innerText = "💡 Agrega $" + faltante + " más para obtener envío gratis en Zapopan Norte o descuento en GDL.";
       }
 
       document.getElementById("res-subtotal").innerText = subtotal;
@@ -279,26 +272,26 @@
     }
 
     function enviarWhatsApp() {
-      // Elección aleatoria 50/50 entre los dos números
       const numeroElegido = Math.random() < 0.5 ? TELEFONO_1 : TELEFONO_2;
-
       const { subtotal } = calcularSubtotal();
       const envio = parseInt(document.getElementById("res-envio").innerText);
       const total = subtotal + envio;
       const selectZona = document.getElementById("zona-envio");
-      const textoZona = selectZona.options[selectZona.selectedIndex].text;
+      const textoZona = selectZona.options[selectZona.selectedIndex].getAttribute("data-nombre");
+      const direccion = document.getElementById("direccion-cliente").value.trim() || "Por confirmar";
 
-      let mensaje = "Hola, me gustaría hacer el siguiente pedido:\n\n";
+      let mensaje = "Hola Nova Pink, me gustaría hacer el siguiente pedido:\n\n";
       for (let id in carrito) {
         const prod = productos.find(p => p.id == id);
-        mensaje += `• ${carrito[id]}x ${prod.nombre} ($${prod.precio * carrito[id]})\n`;
+        mensaje += "• " + carrito[id] + "x " + prod.nombre + " ($" + (prod.precio * carrito[id]) + ")\n";
       }
-      mensaje += `\n*Subtotal:* $${subtotal}`;
-      mensaje += `\n*Entrega:* ${textoZona}`;
-      mensaje += `\n*Costo de envío:* $${envio}`;
-      mensaje += `\n*TOTAL A PAGAR:* $${total}`;
+      mensaje += "\n*Subtotal:* $" + subtotal;
+      mensaje += "\n*Zona:* " + textoZona;
+      mensaje += "\n*Dirección / Punto:* " + direccion;
+      mensaje += "\n*Costo de envío:* $" + envio;
+      mensaje += "\n*TOTAL A PAGAR:* $" + total;
 
-      const url = `https://wa.me/${numeroElegido}?text=${encodeURIComponent(mensaje)}`;
+      const url = "https://wa.me" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
       window.open(url, "_blank");
     }
 
@@ -306,4 +299,3 @@
   </script>
 </body>
 </html>
-
