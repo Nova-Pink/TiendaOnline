@@ -113,6 +113,12 @@
       <button class="btn-whatsapp" onclick="enviarWhatsApp()">📲 Solicitar pedido por WhatsApp</button>
     </div>
   </div>
+  <!-- VENTANA EMERGENTE PARA VER FOTO EN GRANDE -->
+  <div id="modal-foto" onclick="cerrarFoto()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:300; justify-content:center; align-items:center; flex-direction:column; padding:20px; text-align:center;">
+    <img id="foto-grande" src="" style="max-width:92%; max-height:72vh; border-radius:14px; background:white; padding:6px; box-shadow:0 4px 20px rgba(0,0,0,0.5);">
+    <h3 id="titulo-foto" style="color:white; margin:14px 0 4px; font-size:1.1rem;"></h3>
+    <p style="color:#d1d5db; font-size:0.85rem; margin:0;">Toca en cualquier parte para cerrar</p>
+  </div>
 
   <script>
     // 1. CONFIGURACIÓN DE TUS DOS NÚMEROS (REPARTO 50/50)
@@ -179,7 +185,8 @@
         contenedor.innerHTML +=
           '<div class="card">' +
             '<div>' +
-              '<img src="' + p.img + '" alt="' + p.nombre + '">' +
+              '<img src="' + p.img + '" alt="' + p.nombre + '" onclick="verFoto(this.src, this.alt)" style="cursor:pointer;">' +
+
               '<h3>' + p.nombre + '</h3>' +
             '</div>' +
             '<div>' +
@@ -326,6 +333,15 @@
 
       const url = "https://wa.me/" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
       window.open(url, "_blank");
+    }
+    function verFoto(imgSrc, nombreProd) {
+      document.getElementById("foto-grande").src = imgSrc;
+      document.getElementById("titulo-foto").innerText = nombreProd;
+      document.getElementById("modal-foto").style.display = "flex";
+    }
+
+    function cerrarFoto() {
+      document.getElementById("modal-foto").style.display = "none";
     }
 
     renderizarProductos();
