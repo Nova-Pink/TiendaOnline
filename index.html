@@ -406,7 +406,7 @@
       mensaje += "*Costo de envío:* $" + envio + "\n\n";
       mensaje += "💰 *TOTAL A PAGAR: $" + total + "*";
 
-      const url = "https://wa.me" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
+      const url = "https://wa.me/" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
       window.open(url, "_blank");
     }
 
