@@ -104,6 +104,9 @@
 
       <label for="direccion-cliente"><strong>Tu colonia, calle o estación de entrega:</strong></label>
       <input type="text" id="direccion-cliente" placeholder="Ej. Col. Santa Margarita o Estación Plaza Patria">
+            <label for="nombre-cliente"><strong>Tu nombre: *</strong></label>
+      <input type="text" id="nombre-cliente" placeholder="Ej. María López">
+
 
       <div style="text-align:right; font-size:1.1rem; margin-top:10px;">
         <div>Subtotal: $<span id="res-subtotal">0</span></div>
@@ -363,29 +366,50 @@
       document.getElementById("res-total").innerText = subtotal + costoEnvioFinal;
     }
 
-    function enviarWhatsApp() {
+        function enviarWhatsApp() {
+      const direccion = document.getElementById("direccion-cliente").value.trim();
+      const nombreCliente = document.getElementById("nombre-cliente").value.trim();
+
+      if (!direccion) {
+        alert("⚠️ Por favor escribe tu colonia, calle o estación de entrega antes de continuar.");
+        document.getElementById("direccion-cliente").focus();
+        return;
+      }
+
+      if (!nombreCliente) {
+        alert("⚠️ Por favor escribe tu nombre antes de continuar.");
+        document.getElementById("nombre-cliente").focus();
+        return;
+      }
+
       const numeroElegido = Math.random() < 0.5 ? TELEFONO_1 : TELEFONO_2;
       const { subtotal } = calcularSubtotal();
       const envio = parseInt(document.getElementById("res-envio").innerText);
       const total = subtotal + envio;
       const selectZona = document.getElementById("zona-envio");
       const textoZona = selectZona.options[selectZona.selectedIndex].getAttribute("data-nombre");
-      const direccion = document.getElementById("direccion-cliente").value.trim() || "Por confirmar";
 
-      let mensaje = "Hola Nova Pink, me gustaría hacer el siguiente pedido:\n\n";
+      let mensaje = "✨ *Hola Nova Pink, me gustaría hacer el siguiente pedido:* ✨\n\n";
+      mensaje += "*Cliente:* " + nombreCliente + "\n\n";
+      mensaje += "*Productos:*\n";
+
       for (let id in carrito) {
         const prod = productos.find(p => p.id == id);
-        mensaje += "• " + carrito[id] + "x " + prod.nombre + " ($" + (prod.precio * carrito[id]) + ")\n";
+        if (prod && carrito[id] > 0) {
+          mensaje += "• " + carrito[id] + "x " + prod.nombre + " ($" + (prod.precio * carrito[id]) + ")\n";
+        }
       }
-      mensaje += "\n*Subtotal:* $" + subtotal;
-      mensaje += "\n*Zona:* " + textoZona;
-      mensaje += "\n*Dirección / Punto:* " + direccion;
-      mensaje += "\n*Costo de envío:* $" + envio;
-      mensaje += "\n*TOTAL A PAGAR:* $" + total;
 
-      const url = "https://wa.me/" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
+      mensaje += "\n*Subtotal:* $" + subtotal + "\n\n";
+      mensaje += "*Zona:* " + textoZona + "\n";
+      mensaje += "*Dirección / Punto:* " + direccion + "\n";
+      mensaje += "*Costo de envío:* $" + envio + "\n\n";
+      mensaje += "💰 *TOTAL A PAGAR: $" + total + "*";
+
+      const url = "https://wa.me" + numeroElegido + "?text=" + encodeURIComponent(mensaje);
       window.open(url, "_blank");
     }
+
         function verFoto(elemento) {
       document.getElementById("foto-grande").src = elemento.src;
       document.getElementById("titulo-foto").innerText = elemento.alt;
