@@ -220,9 +220,15 @@
 
     ];
 
-    let carrito = {};
+        let carrito = {};
+    let tonoSel = {};
     let catActual = "todos";
     let subcatActual = "todos";
+
+    function seleccionarTono(id, tono) {
+      tonoSel[id] = tono;
+      renderizarProductos();
+    }
 
     function renderizarProductos() {
       const contenedor = document.getElementById("catalogo");
@@ -235,21 +241,33 @@
       });
 
       filtrados.forEach(p => {
-        const cant = carrito[p.id] || 0;
+        let selectorHTML = "";
+        let clave = String(p.id);
+
+        if (p.tonos && p.tonos.length > 0) {
+          const actual = tonoSel[p.id] || p.tonos[0];
+          clave = p.id + "_" + actual;
+          selectorHTML = '<select onchange="seleccionarTono(' + p.id + ', this.value)" style="width:100%; padding:5px; margin-bottom:6px; border-radius:6px; border:1px solid #d1d5db; font-size:0.82rem;">';
+          p.tonos.forEach(t => {
+            selectorHTML += '<option value="' + t + '"' + (t === actual ? ' selected' : '') + '>' + t + '</option>';
+          });
+          selectorHTML += '</select>';
+        }
+
+        const cant = carrito[clave] || 0;
         contenedor.innerHTML +=
           '<div class="card">' +
             '<div>' +
               '<img src="' + p.img + '" alt="' + p.nombre + '" data-img2="' + (p.img2 || '') + '" onclick="verFoto(this)" style="cursor:pointer;">' +
-
-
               '<h3>' + p.nombre + '</h3>' +
             '</div>' +
             '<div>' +
+              selectorHTML +
               '<div class="precio">$' + p.precio + '</div>' +
               '<div class="controles">' +
-                '<button onclick="cambiarCantidad(' + p.id + ', -1)">-</button>' +
+                '<button onclick="cambiarCantidad(\'' + clave + '\', -1)">-</button>' +
                 '<span>' + cant + '</span>' +
-                '<button onclick="cambiarCantidad(' + p.id + ', 1)">+</button>' +
+                '<button onclick="cambiarCantidad(\'' + clave + '\', 1)">+</button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -276,19 +294,28 @@
       renderizarProductos();
     }
 
-    function cambiarCantidad(id, delta) {
-      carrito[id] = (carrito[id] || 0) + delta;
-      if (carrito[id] <= 0) delete carrito[id];
+    function cambiarCantidad(clave, delta) {
+      carrito[clave] = (carrito[clave] || 0) + delta;
+      if (carrito[clave] <= 0) delete carrito[clave];
       renderizarProductos();
       actualizarBarra();
     }
 
+    function obtenerInfoClave(clave) {
+      const partes = String(clave).split("_");
+      const prod = productos.find(p => p.id == partes[0]);
+      const etiqueta = partes[1] ? " (" + partes[1] + ")" : "";
+      return { prod, etiqueta };
+    }
+
     function calcularSubtotal() {
       let totalArt = 0, subtotal = 0;
-      for (let id in carrito) {
-        const prod = productos.find(p => p.id == id);
-        totalArt += carrito[id];
-        subtotal += prod.precio * carrito[id];
+      for (let clave in carrito) {
+        const { prod } = obtenerInfoClave(clave);
+        if (prod) {
+          totalArt += carrito[clave];
+          subtotal += prod.precio * carrito[clave];
+        }
       }
       return { totalArt, subtotal };
     }
@@ -314,14 +341,17 @@
       lista.innerHTML = "";
       const { subtotal } = calcularSubtotal();
 
-      for (let id in carrito) {
-        const prod = productos.find(p => p.id == id);
-        lista.innerHTML +=
-          '<div class="item-carrito">' +
-            '<span>' + carrito[id] + 'x ' + prod.nombre + '</span>' +
-            '<strong>$' + (prod.precio * carrito[id]) + '</strong>' +
-          '</div>';
+      for (let clave in carrito) {
+        const { prod, etiqueta } = obtenerInfoClave(clave);
+        if (prod) {
+          lista.innerHTML +=
+            '<div class="item-carrito">' +
+              '<span>' + carrito[clave] + 'x ' + prod.nombre + etiqueta + '</span>' +
+              '<strong>$' + (prod.precio * carrito[clave]) + '</strong>' +
+            '</div>';
+        }
       }
+
 
       const selectZona = document.getElementById("zona-envio");
       const opcion = selectZona.options[selectZona.selectedIndex];
@@ -393,12 +423,13 @@
       mensaje += "*Cliente:* " + nombreCliente + "\n\n";
       mensaje += "*Productos:*\n";
 
-      for (let id in carrito) {
-        const prod = productos.find(p => p.id == id);
-        if (prod && carrito[id] > 0) {
-          mensaje += "• " + carrito[id] + "x " + prod.nombre + " ($" + (prod.precio * carrito[id]) + ")\n";
+            for (let clave in carrito) {
+        const { prod, etiqueta } = obtenerInfoClave(clave);
+        if (prod && carrito[clave] > 0) {
+          mensaje += "• " + carrito[clave] + "x " + prod.nombre + etiqueta + " ($" + (prod.precio * carrito[clave]) + ")\n";
         }
       }
+
 
       mensaje += "\n*Subtotal:* $" + subtotal + "\n\n";
       mensaje += "*Zona:* " + textoZona + "\n";
