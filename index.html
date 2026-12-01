@@ -341,16 +341,21 @@
       lista.innerHTML = "";
       const { subtotal } = calcularSubtotal();
 
-      for (let clave in carrito) {
+            for (let clave in carrito) {
         const { prod, etiqueta } = obtenerInfoClave(clave);
         if (prod) {
           lista.innerHTML +=
-            '<div class="item-carrito">' +
-              '<span>' + carrito[clave] + 'x ' + prod.nombre + etiqueta + '</span>' +
-              '<strong>$' + (prod.precio * carrito[clave]) + '</strong>' +
+            '<div class="item-carrito" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<span style="flex:1;">' + carrito[clave] + 'x ' + prod.nombre + etiqueta + '</span>' +
+              '<div style="display:flex; align-items:center; gap:5px;">' +
+                '<button onclick="cambiarDesdeCarrito(\'' + clave + '\', -1)" style="width:24px; height:24px; border-radius:50%; border:1px solid #ccc; background:#f3f4f6; font-weight:bold; cursor:pointer;">-</button>' +
+                '<button onclick="cambiarDesdeCarrito(\'' + clave + '\', 1)" style="width:24px; height:24px; border-radius:50%; border:1px solid #ccc; background:#f3f4f6; font-weight:bold; cursor:pointer;">+</button>' +
+              '</div>' +
+              '<strong style="min-width:45px; text-align:right;">$' + (prod.precio * carrito[clave]) + '</strong>' +
             '</div>';
         }
       }
+
 
 
       const selectZona = document.getElementById("zona-envio");
@@ -394,6 +399,14 @@
       document.getElementById("res-subtotal").innerText = subtotal;
       document.getElementById("res-envio").innerText = costoEnvioFinal;
       document.getElementById("res-total").innerText = subtotal + costoEnvioFinal;
+    }
+    function cambiarDesdeCarrito(clave, delta) {
+      cambiarCantidad(clave, delta);
+      if (Object.keys(carrito).length === 0) {
+        cerrarCarrito();
+      } else {
+        actualizarResumen();
+      }
     }
 
         function enviarWhatsApp() {
