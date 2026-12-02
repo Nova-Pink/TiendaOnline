@@ -313,23 +313,31 @@
           selectorHTML += '</select>';
         }
 
-        const cant = carrito[clave] || 0;
+                const cant = carrito[clave] || 0;
+        const estiloCard = p.agotado ? ' style="opacity:0.65; background:#f3f4f6;"' : '';
+        const estiloImg = p.agotado ? ' style="cursor:pointer; filter:grayscale(100%);"' : ' style="cursor:pointer;"';
+        const selectorFinal = p.agotado ? '' : selectorHTML;
+        const controlesHTML = p.agotado
+          ? '<div style="background:#9ca3af; color:white; padding:6px; border-radius:8px; font-weight:bold; font-size:0.85rem; margin-top:6px;">AGOTADO</div>'
+          : '<div class="controles">' +
+              '<button onclick="cambiarCantidad(\'' + clave + '\', -1)">-</button>' +
+              '<span>' + cant + '</span>' +
+              '<button onclick="cambiarCantidad(\'' + clave + '\', 1)">+</button>' +
+            '</div>';
+
         contenedor.innerHTML +=
-          '<div class="card">' +
+          '<div class="card"' + estiloCard + '>' +
             '<div>' +
-              '<img src="' + p.img + '" alt="' + p.nombre + '" data-img2="' + (p.img2 || '') + '" onclick="verFoto(this)" style="cursor:pointer;">' +
+              '<img src="' + p.img + '" alt="' + p.nombre + '" data-img2="' + (p.img2 || '') + '" onclick="verFoto(this)"' + estiloImg + '>' +
               '<h3>' + p.nombre + '</h3>' +
             '</div>' +
             '<div>' +
-              selectorHTML +
+              selectorFinal +
               '<div class="precio">$' + p.precio + '</div>' +
-              '<div class="controles">' +
-                '<button onclick="cambiarCantidad(\'' + clave + '\', -1)">-</button>' +
-                '<span>' + cant + '</span>' +
-                '<button onclick="cambiarCantidad(\'' + clave + '\', 1)">+</button>' +
-              '</div>' +
+              controlesHTML +
             '</div>' +
           '</div>';
+
       });
     }
 
